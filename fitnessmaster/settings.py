@@ -96,9 +96,19 @@ WSGI_APPLICATION = 'fitnessmaster.wsgi.application'
 # Locally uses SQLite. On Railway, set DATABASE_URL env var to your PostgreSQL URL.
 # Railway auto-injects DATABASE_URL when you add the PostgreSQL plugin.
 
+db_file = BASE_DIR / 'db.sqlite3'
+
+# Vercel filesystem is read-only except /tmp
+if os.environ.get('VERCEL') == '1':
+    temp_db = '/tmp/db.sqlite3'
+    if os.path.exists(db_file) and not os.path.exists(temp_db):
+        import shutil
+        shutil.copy2(db_file, temp_db)
+    db_file = temp_db
+
 DATABASES = {
     'default': dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        default=f"sqlite:///{db_file}",
         conn_max_age=600,
         conn_health_checks=True,
     )
